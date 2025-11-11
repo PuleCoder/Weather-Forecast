@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Forecast⛅</title>
+
+    <style>
+
+        body{
+            background-image: url("https://images.pexels.com/photos/2559484/pexels-photo-2559484.jpeg");
+            background-position: center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding-top: 120px;
+        }
+
+        .weather{
+            font-family: 'Courier New', Courier, monospace;
+            background: transparent;
+            height: 50vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 3px;
+            border: 5px solid white;
+            border-radius: 5px;
+            padding: 16px 20px;
+            width: min(300px, 90%);
+            height: auto;
+        }
+
+        input{
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid gray;
+            font-size: 16px;
+            background-color: transparent;
+            color: black;
+            margin: 0;
+        }
+
+        h1,h2,h3,h4{
+            margin: 4px 0;
+            color: black;
+            padding: 0;
+        }
+        #Btn{
+            padding: 10px;
+            border-radius: 8px;
+            border: none;
+            font-size: 16px;
+            background-color: lightblue;
+            cursor: pointer;
+        }
+
+        @media (max-width: 900px){
+            body{ padding: 36px 12px; }
+            .weather{ width: min(460px, 100%); padding: 16px; }
+            #cityInput{ font-size: 15px; }
+            #Btn{ font-size: 16px; padding: 9px 11px; }
+        }
+
+        @media (max-width: 480px){
+            body{ align-items: flex-start; padding: 18px 12px; }
+            .weather{
+                width: 100%;
+                padding: 12px;
+                border-width: 3px;
+            }
+            h2{ font-size: 18px; }
+            h3{ font-size: 20px; }
+            #cityInput{ font-size: 14px; padding: 9px; }
+            #Btn{ padding: 8px 10px; font-size: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="weather" id="weatherContainer">
+        <h2 id="Forecast">Weather Forecast</h2>
+        <input type="text" placeholder="Enter city name" id="cityInput">
+        <button onclick="searchWeather()" id="Btn">Get Weather</button>
+        
+    </div>
+
+    <script>
+
+        const API_KEY = "9f8fe0904bad6dad1bad7cb07c0871bd";
+
+        async function fetchWeather(city){
+
+            if(!city){
+                alert("Please enter a city name");
+                return;
+            } 
+
+            let url = `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&units=metric&appid=${API_KEY}`;
+
+            try {
+                let response = await fetch(url);
+                let data = await response.json();
+
+                if(!response.ok){
+                    alert(data.message || 'City not found!');
+                    return;
+                }
+
+                const weatherContainer = document.getElementById("weatherContainer");
+                    weatherContainer.innerHTML = `
+                        <h2>Weather Forecast</h2>
+                        <input type="text" placeholder="Enter city name" id="cityInput" value="${data.name}">
+                        <button onclick="searchWeather()" id="Btn">Get Weather</button>
+                        <h2>Weather in ${data.name}</h2>
+                        <h2>${data.main.temp}&deg;C</h2>
+                        <h4>Condition: ${data.weather[0].description}</h4>
+                        <h4>Humidity: ${data.main.humidity}%</h4>
+                        <h4>Wind Speed: ${data.wind.speed} km/h</h4>
+                    `;
+            } catch (error) {
+                console.error("Error fetching weather data:", error);
+                alert("Network error. Check console for details.");
+            }
+        }
+
+        function searchWeather(){
+            const city = document.getElementById("cityInput").value;
+
+            if(city){
+                fetchWeather(city);
+            }else{
+                alert("Please enter a city name");
+            }
+            
+        }
+    </script>
+    
+</body>
+</html>
